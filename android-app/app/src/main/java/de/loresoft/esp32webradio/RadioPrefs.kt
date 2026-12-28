@@ -10,6 +10,8 @@ import androidx.core.content.edit
 object RadioPrefs {
     private const val PREFS_NAME = "esp32_webradio"
     private const val KEY_BASE_URL = "base_url"
+    private const val KEY_KNOWN_URLS = "known_urls"
+    private const val MAX_KNOWN = 6
 
     private fun prefs(context: Context): SharedPreferences {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -31,9 +33,25 @@ object RadioPrefs {
      */
     fun setBaseUrl(context: Context, hostOrUrl: String) {
         val normalized = normalizeBaseUrl(hostOrUrl.trim())
+        // The previous address stays known: it usually is the radio in the other home.
+        val known = (listOf(normalized) + knownUrls(context))
+            .distinct()
+            .filter { it != RadioHotspot.BASE_URL }
+            .take(MAX_KNOWN)
         prefs(context).edit {
             putString(KEY_BASE_URL, normalized)
+            putString(KEY_KNOWN_URLS, known.joinToString("\n"))
         }
+    }
+
+    /**
+     * @return Every address used before, the current one first
+     */
+    fun knownUrls(context: Context): List<String> {
+        val stored = prefs(context).getString(KEY_KNOWN_URLS, null).orEmpty()
+        return (listOfNotNull(getBaseUrl(context)) + stored.split('\n'))
+            .filter { it.isNotBlank() }
+            .distinct()
     }
 
     /**

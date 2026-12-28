@@ -208,7 +208,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   BOOT[Device powers on] --> CREDS{WiFi credentials\nin configuration?}
-  CREDS -->|none or timeout| AP[ESP opens config Access Point]
+  CREDS -->|none or timeout| AP[ESP opens config Access Point Webradio-XXXX]
   CREDS -->|1+ stored networks| TRY[Try networks up to 15 s]
   TRY -->|success| HOME[Join home Wi‑Fi\nradio reachable at device IP]
   TRY -->|failed| AP

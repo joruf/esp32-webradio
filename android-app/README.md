@@ -49,9 +49,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ### First launch
 
-1. Open the app.
-2. The app **scans Wi‑Fi** for ESP32 Webradio devices and lists every radio it finds (station, firmware, IP).
-3. Tap the radio you want, or enter an IP manually and tap **Save and open**.
+1. Open the app. It tries the addresses it used before (for example the radio in each of two homes) and opens the one that answers.
+2. Only if none answers, it **scans Wi‑Fi** for radios. A single radio opens directly, several are offered in a dialog.
+3. A radio that cannot join a network opens the hotspot `Webradio-XXXX`. The app lists it as **Radio hotspot**; tapping it joins the hotspot for this app only (Android 10+) and opens `192.168.4.1`. Seeing the hotspot needs the location permission and location switched on.
 
 The web interface appears inside the app. Use the menu (⋮) for **Change radio** or **Reload**.
 
@@ -112,7 +112,8 @@ Same as **First launch** under [Install on your Android device](#install-on-your
 ## Features
 
 - Full web UI (Webradio, Scheduler, Configuration, Sound, Maintenance, About)
-- **LAN discovery:** scan Wi‑Fi for all ESP32 Webradios and pick one from the list
+- **Automatic connection:** last known addresses first, LAN and hotspot scan when they do not answer
+- YouTube title links open in the browser or YouTube app
 - Pull down to refresh
 - Back button navigates within the WebView
 - HTTP cleartext allowed for local network (required by ESP32)

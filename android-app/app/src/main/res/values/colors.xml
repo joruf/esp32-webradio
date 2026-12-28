@@ -4,4 +4,6 @@
     <color name="primary_dark">#0D47A1</color>
     <color name="primary_container">#BBDEFB</color>
     <color name="ic_launcher_background">#1976D2</color>
+    <color name="hotspot_bar">#FFF3CD</color>
+    <color name="hotspot_bar_text">#1B1B1F</color>
 </resources>

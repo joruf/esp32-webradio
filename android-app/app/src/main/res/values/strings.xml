@@ -10,13 +10,28 @@
     <string name="settings_discover_none">No Webradio found. Enter the IP manually or try again on the same Wi‑Fi.</string>
     <string name="settings_discover_selected">Selected %1$s</string>
     <plurals name="settings_discover_found">
-        <item quantity="one">Found %d Webradio – tap to open</item>
-        <item quantity="other">Found %d Webradios – tap to choose one</item>
+        <item quantity="one">Found %d entry - tap to open</item>
+        <item quantity="other">Found %d entries - tap to open</item>
     </plurals>
-    <string name="settings_help">Phone and radios must be on the same Wi‑Fi. The app scans the LAN for ESP32 Webradio devices. You can also enter an IP manually.</string>
+    <string name="settings_help">Phone and radios must be on the same Wi‑Fi, or pick the radio hotspot.</string>
     <string name="menu_settings">Change radio</string>
     <string name="menu_reload">Reload</string>
     <string name="error_no_host">Please enter the radio address first.</string>
     <string name="error_load_failed">Could not load the web interface.</string>
     <string name="error_load_failed_detail">Could not load %1$s (error %2$d). Check IP and close the browser on your PC.</string>
+    <string name="searching_title">Searching for your radio…</string>
+    <string name="searching_hint">Checking this Wi‑Fi network</string>
+    <string name="picker_title_hotspot">Radio not on a network</string>
+    <string name="hotspot_title">Radio hotspot</string>
+    <string name="hotspot_subtitle">%1$s  ·  192.168.4.1  ·  not connected to a network</string>
+    <string name="hotspot_connected">Connected to radio hotspot</string>
+    <string name="hotspot_failed">Could not connect to the radio hotspot.</string>
+    <string name="hotspot_manual">Select %1$s in the Wi‑Fi settings, then return to the app.</string>
+    <string name="action_search_again">Search again</string>
+    <string name="action_scan_again">Scan again</string>
+    <string name="action_enter_ip">Enter IP</string>
+    <string name="empty_title">No radio found</string>
+    <string name="empty_none_selected">No radio selected</string>
+    <string name="empty_hint">Make sure the radio is powered on and your phone uses the Wi‑Fi of this home.</string>
+    <string name="empty_hint_location">Turn on location so the app can see the radio hotspot.</string>
 </resources>

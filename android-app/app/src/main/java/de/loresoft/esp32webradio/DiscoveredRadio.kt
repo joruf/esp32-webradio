@@ -18,22 +18,10 @@ data class DiscoveredRadio(
     val station: String = "",
     val hardwareProfile: String = ""
 ) {
-    /** Short line for the selection list (station + firmware). */
-    fun listTitle(): String {
-        val name = station.ifBlank { "Webradio" }
-        return if (firmware.isNotBlank()) {
-            "$name  ·  $firmware"
-        } else {
-            name
-        }
-    }
+    /** Short line for the selection list. */
+    fun listTitle(): String = station.ifBlank { "Webradio" }
 
     /** Secondary line: IPv4 must be visible; optional hardware profile. */
-    fun listSubtitle(): String {
-        return if (hardwareProfile.isNotBlank()) {
-            "$ip  ·  $hardwareProfile"
-        } else {
-            ip
-        }
-    }
+    fun listSubtitle(): String =
+        listOf("Webradio", ip, hardwareProfile).filter { it.isNotBlank() }.joinToString("  ·  ")
 }

@@ -12,12 +12,22 @@
 
 const char ota_version_embedded_json[] PROGMEM = R"=====(
 {
-  "version": "v2.94",
-  "released": "2026-10-31",
+  "version": "v2.96",
+  "released": "2026-12-28",
   "repository": "https://github.com/joruf/esp32-webradio",
-  "bin_url": "https://raw.githubusercontent.com/joruf/esp32-webradio/main/ota/releases/esp32_webradio_v2.94.bin",
-  "notes": "Persist last volume on power-off; shorter settings save debounce (800 ms).",
+  "bin_url": "https://raw.githubusercontent.com/joruf/esp32-webradio/main/ota/releases/esp32_webradio_v2.96.bin",
+  "notes": "YouTube title links open the search again; setup hotspot is now an open network named Webradio-XXXX.",
   "history": [
+    {
+      "version": "v2.96",
+      "released": "2026-12-28",
+      "notes": "YouTube title links open the search again; setup hotspot is now an open network named Webradio-XXXX."
+    },
+    {
+      "version": "v2.95",
+      "released": "2026-10-31",
+      "notes": "Load the saved volume correctly at boot."
+    },
     {
       "version": "v2.94",
       "released": "2026-10-31",
@@ -47,16 +57,6 @@ const char ota_version_embedded_json[] PROGMEM = R"=====(
       "version": "v2.89",
       "released": "2026-10-23",
       "notes": "Per-device rotary encoder invert; TFT colstart/rowstart offsets; WebUI display settings."
-    },
-    {
-      "version": "v2.88",
-      "released": "2026-10-23",
-      "notes": "Display colstart/rowstart offsets; WiFi credentials always-save; password visibility toggle; WebUI app.js fix."
-    },
-    {
-      "version": "v2.80",
-      "released": "2026-10-21",
-      "notes": "mDNS http + webradio services for LAN discovery (Android app 1.1.0 multi-radio)."
     }
   ]
 }

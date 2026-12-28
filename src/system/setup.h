@@ -184,6 +184,21 @@ void listNetworks() {
 }
 
 /**
+ * @brief Name of the setup hotspot, unique per device (last two MAC bytes).
+ *
+ * The Android app looks for the "Webradio-" prefix.
+ *
+ * @return String e.g. "Webradio-A1B2"
+ */
+static String accessPointSsid() {
+  const uint64_t mac = ESP.getEfuseMac();
+  char ssid[16];
+  snprintf(ssid, sizeof(ssid), "Webradio-%02X%02X",
+           (unsigned)((mac >> 32) & 0xFF), (unsigned)((mac >> 40) & 0xFF));
+  return String(ssid);
+}
+
+/**
  * @brief Log the current network mode and assigned IP address.
  */
 void logNetworkBootStatus() {
@@ -211,7 +226,7 @@ void logNetworkBootStatus() {
     }
 
     dbgprint("BOOT: WiFi AP mode active");
-    dbgprint("BOOT: AP SSID: %s", NAME);
+    dbgprint("BOOT: AP SSID: %s", accessPointSsid().c_str());
     dbgprint("BOOT: IP address: %s", ipaddress.c_str());
     return;
   }
@@ -230,11 +245,15 @@ static bool setupAccessPoint() {
   IPAddress gateway(192, 168, 4, 1);
   IPAddress subnet(255, 255, 255, 0);
 
-  dbgprint("BOOT: WiFi connection failed, starting access point: %s", NAME);
+  const String apSsid = accessPointSsid();
+  dbgprint("BOOT: WiFi connection failed, starting access point: %s", apSsid.c_str());
 
   WiFi.mode(WIFI_AP);
   WiFi.softAPConfig(local_IP, gateway, subnet);
-  WiFi.softAP(NAME, NAME);
+  // Open network: the previous NAME/NAME password was too short for WPA2 and was rejected.
+  if (!WiFi.softAP(apSsid.c_str())) {
+    dbgprint("BOOT: ERROR - soft-AP could not be configured");
+  }
   delay(1000);
 
   ipaddress = WiFi.softAPIP().toString();

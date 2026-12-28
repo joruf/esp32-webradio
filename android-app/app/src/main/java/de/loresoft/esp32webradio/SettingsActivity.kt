@@ -1,12 +1,12 @@
 package de.loresoft.esp32webradio
 
+import android.content.Intent
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import de.loresoft.esp32webradio.databinding.ActivitySettingsBinding
-import de.loresoft.esp32webradio.databinding.ItemDiscoveredRadioBinding
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.concurrent.atomic.AtomicBoolean
@@ -19,6 +19,17 @@ import java.util.concurrent.atomic.AtomicBoolean
  * the background scan continues (further UI updates are cancelled).
  */
 class SettingsActivity : AppCompatActivity() {
+
+    companion object {
+        /** Result extra: the user picked a radio hotspot; MainActivity connects to it. */
+        const val EXTRA_HOTSPOT_SSID = "hotspot_ssid"
+    }
+
+    private var hotspotCount = 0
+
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { startDiscovery() }
 
     private lateinit var binding: ActivitySettingsBinding
     private val discoverExecutor = Executors.newSingleThreadExecutor()
@@ -44,7 +55,11 @@ class SettingsActivity : AppCompatActivity() {
             startDiscovery()
         }
 
-        startDiscovery()
+        if (RadioHotspot.hasPermission(this)) {
+            startDiscovery()
+        } else {
+            permissionLauncher.launch(RadioHotspot.PERMISSION)
+        }
     }
 
     override fun onDestroy() {
@@ -63,6 +78,7 @@ class SettingsActivity : AppCompatActivity() {
         discoverCancelled.set(false)
         uiUpdatesCancelled.set(false)
         discoveredByIp.clear()
+        hotspotCount = 0
         binding.discoverButton.isEnabled = false
         binding.discoverProgress.visibility = View.VISIBLE
         binding.discoverStatus.text = getString(R.string.settings_discover_scanning)
@@ -77,16 +93,21 @@ class SettingsActivity : AppCompatActivity() {
             } catch (_: Exception) {
                 // Scan failures are reflected as an empty/partial list below.
             }
+            val hotspots = if (discoverCancelled.get()) emptyList() else RadioHotspot.scan(appContext)
             runOnUiThread {
                 if (isFinishing || isDestroyed || uiUpdatesCancelled.get()) {
                     return@runOnUiThread
                 }
                 binding.discoverProgress.visibility = View.GONE
                 binding.discoverButton.isEnabled = true
-                if (discoveredByIp.isEmpty()) {
+                hotspots.forEach { ssid ->
+                    RadioCards.addHotspot(binding.discoveredList, ssid) { selectHotspot(ssid) }
+                }
+                hotspotCount = hotspots.size
+                if (discoveredByIp.isEmpty() && hotspotCount == 0) {
                     binding.discoverStatus.text = getString(R.string.settings_discover_none)
                 } else {
-                    updateFoundStatus(discoveredByIp.size)
+                    updateFoundStatus(discoveredByIp.size + hotspotCount)
                 }
             }
         }
@@ -115,14 +136,14 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun appendRadioItem(radio: DiscoveredRadio) {
-        val inflater = LayoutInflater.from(this)
-        val item = ItemDiscoveredRadioBinding.inflate(inflater, binding.discoveredList, false)
-        item.radioTitle.text = radio.listTitle()
-        item.radioSubtitle.text = radio.listSubtitle()
-        item.root.setOnClickListener {
-            selectRadio(radio)
-        }
-        binding.discoveredList.addView(item.root)
+        RadioCards.addRadio(binding.discoveredList, radio) { selectRadio(radio) }
+    }
+
+    private fun selectHotspot(ssid: String) {
+        uiUpdatesCancelled.set(true)
+        discoverCancelled.set(true)
+        setResult(RESULT_OK, Intent().putExtra(EXTRA_HOTSPOT_SSID, ssid))
+        finish()
     }
 
     private fun selectRadio(radio: DiscoveredRadio) {

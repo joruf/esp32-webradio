@@ -161,13 +161,17 @@ object RadioDiscovery {
         return "$a.$b.$c"
     }
 
-    private fun probeHost(host: String): DiscoveredRadio? {
+    fun probeHost(
+        host: String,
+        connectTimeoutMs: Int = CONNECT_TIMEOUT_MS,
+        readTimeoutMs: Int = READ_TIMEOUT_MS
+    ): DiscoveredRadio? {
         var connection: HttpURLConnection? = null
         try {
             val url = URL("http://$host/?getJSON")
             connection = (url.openConnection() as HttpURLConnection).apply {
-                connectTimeout = CONNECT_TIMEOUT_MS
-                readTimeout = READ_TIMEOUT_MS
+                connectTimeout = connectTimeoutMs
+                readTimeout = readTimeoutMs
                 requestMethod = "GET"
                 instanceFollowRedirects = false
                 useCaches = false
